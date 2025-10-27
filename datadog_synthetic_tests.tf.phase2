@@ -1,0 +1,374 @@
+# Datadog Synthetic Tests for Hospital Infrastructure
+# These tests run from private location workers on hospital instances
+# and monitor the web server's private IP address
+
+# PHASE 2 DEPLOYMENT - This file is renamed to .tf during Phase 2
+
+# Test 1: ICMP Ping Test - Network Connectivity
+resource "datadog_synthetics_test" "icmp_web_server" {
+  name    = "ICMP - Web Server Private IP"
+  type    = "api"
+  subtype = "icmp"
+  status  = "live"
+
+  locations = [
+    datadog_synthetics_private_location.hospital_campus.id,
+    datadog_synthetics_private_location.hospital_clinic.id
+  ]
+
+  depends_on = [
+    datadog_synthetics_private_location.hospital_campus,
+    datadog_synthetics_private_location.hospital_clinic
+  ]
+
+  request_definition {
+    host              = aws_instance.web_server.private_ip
+    number_of_packets = 4
+    should_track_hops = true
+  }
+
+  assertion {
+    type     = "packetLossPercentage"
+    operator = "is"
+    target   = 0
+  }
+
+  assertion {
+    type     = "packetsReceived"
+    operator = "moreThanOrEqual"
+    target   = 1
+  }
+
+  assertion {
+    type     = "latency"
+    operator = "lessThan"
+    property = "avg"
+    target   = 500
+  }
+
+  options_list {
+    tick_every           = 60
+    min_failure_duration = 0
+    min_location_failed  = 1
+
+    retry {
+      count    = 2
+      interval = 300
+    }
+
+    monitor_options {
+      renotify_interval = 0
+    }
+  }
+
+  message = "ICMP test to Web Server failed from private locations. Network connectivity issue detected. @pagerduty"
+
+  tags = [
+    "env:${var.datadog_env}",
+    "test_type:icmp",
+    "target:web-server",
+    "location:private",
+    "synthetic:true"
+  ]
+}
+
+# Test 2: HTTP Test - Health Endpoint
+resource "datadog_synthetics_test" "http_health_endpoint" {
+  name    = "HTTP - Web Server /health Endpoint"
+  type    = "api"
+  subtype = "http"
+  status  = "live"
+
+  locations = [
+    datadog_synthetics_private_location.hospital_campus.id,
+    datadog_synthetics_private_location.hospital_clinic.id
+  ]
+
+  depends_on = [
+    datadog_synthetics_private_location.hospital_campus,
+    datadog_synthetics_private_location.hospital_clinic
+  ]
+
+  request_definition {
+    method  = "GET"
+    url     = "http://${aws_instance.web_server.private_ip}/health"
+    timeout = 30
+  }
+
+  assertion {
+    type     = "responseTime"
+    operator = "lessThan"
+    target   = "3000"
+  }
+
+  assertion {
+    type     = "statusCode"
+    operator = "is"
+    target   = "200"
+  }
+
+  assertion {
+    type     = "body"
+    operator = "contains"
+    target   = "healthy"
+  }
+
+  options_list {
+    tick_every           = 60
+    min_failure_duration = 0
+    min_location_failed  = 1
+
+    retry {
+      count    = 2
+      interval = 300
+    }
+
+    monitor_options {
+      renotify_interval = 0
+    }
+  }
+
+  message = "Health endpoint on Web Server is unhealthy from private locations. @pagerduty"
+
+  tags = [
+    "env:${var.datadog_env}",
+    "test_type:http",
+    "target:web-server",
+    "endpoint:health",
+    "location:private",
+    "synthetic:true"
+  ]
+}
+
+# Test 3: HTTP Test - Stats Endpoint
+resource "datadog_synthetics_test" "http_stats_endpoint" {
+  name    = "HTTP - Web Server /stats Endpoint"
+  type    = "api"
+  subtype = "http"
+  status  = "live"
+
+  locations = [
+    datadog_synthetics_private_location.hospital_campus.id,
+    datadog_synthetics_private_location.hospital_clinic.id
+  ]
+
+  depends_on = [
+    datadog_synthetics_private_location.hospital_campus,
+    datadog_synthetics_private_location.hospital_clinic
+  ]
+
+  request_definition {
+    method  = "GET"
+    url     = "http://${aws_instance.web_server.private_ip}/stats"
+    timeout = 30
+  }
+
+  assertion {
+    type     = "responseTime"
+    operator = "lessThan"
+    target   = "3000"
+  }
+
+  assertion {
+    type     = "statusCode"
+    operator = "is"
+    target   = "200"
+  }
+
+  assertion {
+    type     = "body"
+    operator = "validatesJSONPath"
+    targetjsonpath {
+      jsonpath    = "$.message"
+      operator    = "contains"
+      targetvalue = "Database statistics retrieved successfully"
+    }
+  }
+
+  options_list {
+    tick_every           = 60
+    min_failure_duration = 0
+    min_location_failed  = 1
+
+    retry {
+      count    = 2
+      interval = 300
+    }
+
+    monitor_options {
+      renotify_interval = 0
+    }
+  }
+
+  message = "Stats endpoint on Web Server is failing from private locations. Database connectivity issue possible. @pagerduty"
+
+  tags = [
+    "env:${var.datadog_env}",
+    "test_type:http",
+    "target:web-server",
+    "endpoint:stats",
+    "location:private",
+    "synthetic:true"
+  ]
+}
+
+# Test 4: HTTP Test - Patients Endpoint
+resource "datadog_synthetics_test" "http_patients_endpoint" {
+  name    = "HTTP - Web Server /patients Endpoint"
+  type    = "api"
+  subtype = "http"
+  status  = "live"
+
+  locations = [
+    datadog_synthetics_private_location.hospital_campus.id,
+    datadog_synthetics_private_location.hospital_clinic.id
+  ]
+
+  depends_on = [
+    datadog_synthetics_private_location.hospital_campus,
+    datadog_synthetics_private_location.hospital_clinic
+  ]
+
+  request_definition {
+    method  = "GET"
+    url     = "http://${aws_instance.web_server.private_ip}/patients"
+    timeout = 30
+  }
+
+  assertion {
+    type     = "statusCode"
+    operator = "is"
+    target   = "200"
+  }
+
+  assertion {
+    type     = "body"
+    operator = "validatesJSONPath"
+    targetjsonpath {
+      jsonpath    = "$.database_contacted"
+      operator    = "contains"
+      targetvalue = "true"
+    }
+  }
+
+  options_list {
+    tick_every           = 60
+    min_failure_duration = 0
+    min_location_failed  = 1
+
+    retry {
+      count    = 2
+      interval = 300
+    }
+
+    monitor_options {
+      renotify_interval = 0
+    }
+  }
+
+  message = "Patients endpoint on Web Server is failing from private locations. Database query issue detected. @pagerduty"
+
+  tags = [
+    "env:${var.datadog_env}",
+    "test_type:http",
+    "target:web-server",
+    "endpoint:patients",
+    "location:private",
+    "synthetic:true"
+  ]
+}
+
+# Test 5: HTTP Test - Homepage / Main URL
+resource "datadog_synthetics_test" "http_homepage" {
+  name    = "HTTP - Web Server Homepage"
+  type    = "api"
+  subtype = "http"
+  status  = "live"
+
+  locations = [
+    datadog_synthetics_private_location.hospital_campus.id,
+    datadog_synthetics_private_location.hospital_clinic.id
+  ]
+
+  depends_on = [
+    datadog_synthetics_private_location.hospital_campus,
+    datadog_synthetics_private_location.hospital_clinic
+  ]
+
+  request_definition {
+    method  = "GET"
+    url     = "http://${aws_instance.web_server.private_ip}"
+    timeout = 30
+  }
+
+  assertion {
+    type     = "responseTime"
+    operator = "lessThan"
+    target   = "3000"
+  }
+
+  assertion {
+    type     = "statusCode"
+    operator = "is"
+    target   = "200"
+  }
+
+  assertion {
+    type     = "header"
+    operator = "contains"
+    property = "content-type"
+    target   = "text/html"
+  }
+
+  options_list {
+    tick_every           = 60
+    min_failure_duration = 0
+    min_location_failed  = 1
+
+    retry {
+      count    = 2
+      interval = 300
+    }
+
+    monitor_options {
+      renotify_interval = 0
+    }
+  }
+
+  message = "Homepage on Web Server is failing from private locations. Application may be down. @pagerduty"
+
+  tags = [
+    "env:${var.datadog_env}",
+    "test_type:http",
+    "target:web-server",
+    "endpoint:homepage",
+    "location:private",
+    "synthetic:true"
+  ]
+}
+
+# Output the test IDs for reference
+output "synthetic_test_ids" {
+  description = "Synthetic test IDs for monitoring"
+  value = {
+    icmp_test     = datadog_synthetics_test.icmp_web_server.id
+    health_test   = datadog_synthetics_test.http_health_endpoint.id
+    stats_test    = datadog_synthetics_test.http_stats_endpoint.id
+    patients_test = datadog_synthetics_test.http_patients_endpoint.id
+    homepage_test = datadog_synthetics_test.http_homepage.id
+    browser_test  = datadog_synthetics_test.browser_web_application.id
+  }
+}
+
+output "synthetic_test_urls" {
+  description = "URLs to view synthetic tests in Datadog"
+  value = {
+    icmp_test     = "https://app.datadoghq.com/synthetics/details/${datadog_synthetics_test.icmp_web_server.id}"
+    health_test   = "https://app.datadoghq.com/synthetics/details/${datadog_synthetics_test.http_health_endpoint.id}"
+    stats_test    = "https://app.datadoghq.com/synthetics/details/${datadog_synthetics_test.http_stats_endpoint.id}"
+    patients_test = "https://app.datadoghq.com/synthetics/details/${datadog_synthetics_test.http_patients_endpoint.id}"
+    homepage_test = "https://app.datadoghq.com/synthetics/details/${datadog_synthetics_test.http_homepage.id}"
+    browser_test  = "https://app.datadoghq.com/synthetics/details/${datadog_synthetics_test.browser_web_application.id}"
+  }
+}
+

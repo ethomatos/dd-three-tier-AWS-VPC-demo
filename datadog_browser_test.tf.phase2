@@ -1,0 +1,244 @@
+# Datadog Browser Test for Hospital Web Application
+# This recording is from the manual test (ID: rnx-quz-z5b)
+# Tests patient selection, view patient details, and view all patients workflow
+
+# PHASE 2 DEPLOYMENT - This file is renamed to .tf during Phase 2
+resource "datadog_synthetics_test" "browser_web_application" {
+  name    = "Browser - Hospital Portal User Journey"
+  type    = "browser"
+  status  = "live"
+
+  locations = [
+    datadog_synthetics_private_location.hospital_campus.id,
+    datadog_synthetics_private_location.hospital_clinic.id
+  ]
+
+  message = "Browser test failed on Hospital Portal from private locations. User journey is broken. @pagerduty"
+
+  tags = [
+    "env:${var.datadog_env}",
+    "test_type:browser",
+    "target:web-server",
+    "location:private",
+    "synthetic:true"
+  ]
+
+  options_list {
+    tick_every           = 90 # 90 seconds (1.5 minutes)
+    min_failure_duration = 0
+    min_location_failed  = 1
+
+    retry {
+      count    = 2
+      interval = 300
+    }
+
+    monitor_options {
+      renotify_interval = 0
+    }
+  }
+
+  request_definition {
+    method = "GET"
+    url    = "http://${aws_instance.web_server.private_ip}"
+  }
+
+  device_ids = ["laptop_large"]
+
+  # Step 1: Select patient #9 from dropdown
+  browser_step {
+    name          = "Select option on select \"Select Patient\""
+    type          = "selectOption"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      value = "9"
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"select\"][1]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"select\"][1]"
+          co  = "[{\"relation\":\"AFTER\",\"tagName\":\"SELECT\",\"text\":\"3-tier demo\",\"textType\":\"innerText\"}]"
+          ro  = "//*[local-name()=\"select\"]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"select\"][1]"
+        }
+      })
+    }
+  }
+
+  # Step 2: Click "View Patient" button
+  browser_step {
+    name          = "Click on button \"View Patient\""
+    type          = "click"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"button\"][1]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"button\"][1]"
+          co  = "[{\"text\":\"view patient\",\"textType\":\"directText\"}]"
+          ro  = "//*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"view patient\"]]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/descendant::*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"view patient\"]]"
+        }
+      })
+    }
+  }
+
+  # Step 3: Select patient #1 from dropdown
+  browser_step {
+    name          = "Select option on select \"Select Patient\""
+    type          = "selectOption"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      value = "1"
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"select\"][1]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"select\"][1]"
+          co  = "[{\"relation\":\"AFTER\",\"tagName\":\"SELECT\",\"text\":\"3-tier demo\",\"textType\":\"innerText\"}]"
+          ro  = "//*[local-name()=\"select\"]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"select\"][1]"
+        }
+      })
+    }
+  }
+
+  # Step 4: Click "View Patient" button again
+  browser_step {
+    name          = "Click on button \"View Patient\""
+    type          = "click"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"button\"][1]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"button\"][1]"
+          co  = "[{\"text\":\"view patient\",\"textType\":\"directText\"}]"
+          ro  = "//*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"view patient\"]]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/descendant::*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"view patient\"]]"
+        }
+      })
+    }
+  }
+
+  # Step 5: Click "View All Patients" button
+  browser_step {
+    name          = "Click on button \"View All Patients\""
+    type          = "click"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"button\"][2]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"button\"][2]"
+          co  = "[{\"text\":\"view all patients\",\"textType\":\"directText\"}]"
+          ro  = "//*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"view all patients\"]]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/descendant::*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"view all patients\"]]"
+        }
+      })
+    }
+  }
+
+  # Step 6: Click on patient #462 in the table
+  browser_step {
+    name          = "Click on cell \"Patient462 User462\""
+    type          = "click"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"table\"][1]/*[local-name()=\"tbody\"][1]/*[local-name()=\"tr\"][462]/*[local-name()=\"td\"][2]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"div\"][1]/*[local-name()=\"table\"][1]/*[local-name()=\"tbody\"][1]/*[local-name()=\"tr\"][462]/*[local-name()=\"td\"][2]"
+          co  = "[{\"text\":\"patient462 user462\",\"textType\":\"directText\"},{\"relation\":\"AFTER\",\"tagName\":\"TABLE\",\"text\":\"all patients (1000)\",\"textType\":\"innerText\"}]"
+          ro  = "//*[local-name()=\"td\"][text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"patient462 user462\"]]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"div\"][1]/descendant::*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"patient462 user462\"]]"
+        }
+      })
+    }
+  }
+
+  # Step 7: Click on patient #1000 in the table
+  browser_step {
+    name          = "Click on cell \"Patient1000 User1000\""
+    type          = "click"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"table\"][1]/*[local-name()=\"tbody\"][1]/*[local-name()=\"tr\"][1000]/*[local-name()=\"td\"][2]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"div\"][1]/*[local-name()=\"table\"][1]/*[local-name()=\"tbody\"][1]/*[local-name()=\"tr\"][1000]/*[local-name()=\"td\"][2]"
+          co  = "[{\"text\":\"patient1000 user1000\",\"textType\":\"directText\"},{\"relation\":\"AFTER\",\"tagName\":\"TABLE\",\"text\":\"all patients (1000)\",\"textType\":\"innerText\"}]"
+          ro  = "//*[local-name()=\"td\"][text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"patient1000 user1000\"]]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"div\"][1]/descendant::*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"patient1000 user1000\"]]"
+        }
+      })
+    }
+  }
+
+  # Step 8: Select patient #207 from dropdown
+  browser_step {
+    name          = "Select option on select \"Select Patient\""
+    type          = "selectOption"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      value = "207"
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"select\"][1]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"select\"][1]"
+          co  = "[{\"relation\":\"AFTER\",\"tagName\":\"SELECT\",\"text\":\"3-tier demo\",\"textType\":\"innerText\"}]"
+          ro  = "//*[local-name()=\"select\"]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"select\"][1]"
+        }
+      })
+    }
+  }
+
+  # Step 9: Click "View Patient" button final time
+  browser_step {
+    name          = "Click on button \"View Patient\""
+    type          = "click"
+    timeout       = 60
+    allow_failure = false
+
+    params {
+      element = jsonencode({
+        multiLocator = {
+          ab  = "/*[local-name()=\"html\"][1]/*[local-name()=\"body\"][1]/*[local-name()=\"div\"][1]/*[local-name()=\"button\"][1]"
+          at  = ""
+          cl  = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/*[local-name()=\"button\"][1]"
+          co  = "[{\"text\":\"view patient\",\"textType\":\"directText\"}]"
+          ro  = "//*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"view patient\"]]"
+          clt = "/descendant::*[contains(concat(' ', normalize-space(@class), ' '), \" container \")]/descendant::*[text()[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŽŠŒ', 'abcdefghijklmnopqrstuvwxyzàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿžšœ')) = \"view patient\"]]"
+        }
+      })
+    }
+  }
+
+  depends_on = [
+    datadog_synthetics_private_location.hospital_campus,
+    datadog_synthetics_private_location.hospital_clinic
+  ]
+}

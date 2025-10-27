@@ -1,0 +1,42 @@
+# Terraform Variables Configuration
+# Copy this file to terraform.tfvars and fill in your actual values
+
+# AWS Region - Change to your preferred region
+aws_region = "us-east-1"
+
+# Environment
+environment = "development"
+
+# Number of EC2 instances (4 for hospital architecture: web, app, db, bastion)
+instance_count = 4
+
+# Instance type (free tier eligible)
+# Options: t2.micro, t3.micro (better performance), t2.small, t3.small
+instance_type = "t3.micro"
+
+# Instance name prefix
+instance_name_prefix = "server"
+
+# AWS EC2 Key Pair name for SSH access to bastion
+# Create a key pair in AWS EC2 console first: https://console.aws.amazon.com/ec2/home#KeyPairs
+key_name = "your-aws-keypair-name"
+
+# Your public IP address for SSH access (leave empty to auto-detect)
+# Example: "1.2.3.4/32" or leave as "" for auto-detection
+my_ip = ""
+
+# Datadog API Key
+# Get from: https://app.datadoghq.com/organization-settings/api-keys
+datadog_api_key = "your_datadog_api_key_here"
+
+# Datadog Application Key
+# Get from: https://app.datadoghq.com/organization-settings/application-keys
+datadog_app_key = "your_datadog_app_key_here"
+
+# Datadog Site (depends on your Datadog region)
+# Options: datadoghq.com (US1), datadoghq.eu (EU), us3.datadoghq.com (US3), etc.
+datadog_site = "datadoghq.com"
+
+# Datadog Environment Tag
+datadog_env = "hss"
+

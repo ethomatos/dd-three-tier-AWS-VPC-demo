@@ -1,0 +1,86 @@
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Exclude all .tfvars files, which might contain sensitive data
+*.tfvars
+*.tfvars.json
+
+# Ignore override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ignore CLI configuration files
+.terraformrc
+terraform.rc
+
+# Lock files
+.terraform.lock.hcl
+
+# Plan files
+*.tfplan
+tfplan*
+
+# IDE files
+.idea/
+*.swp
+*.swo
+*~
+.vscode/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Lima VM files
+lima.REJECTED.yaml
+*.REJECTED.yaml
+
+# Temporary deployment data
+current_deployment.json
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Temporary scripts
+tmp_*.sh
+test_*.sh
+
+# EXCEPTION: Keep required check scripts
+!check_application.sh
+!run_check.sh
+
+# SSH Keys and certificates
+*.pem
+*.key
+*.pub
+id_rsa*
+id_ed25519*
+
+# Logs with potential sensitive data
+*.log
+deploy.log
+
+# AWS credentials (if accidentally created locally)
+credentials
+.aws/
+
+# Environment files
+.env
+.env.*
+
+# Datadog private location configs (contain auth tokens)
+datadog_pl_worker*.yaml
+
